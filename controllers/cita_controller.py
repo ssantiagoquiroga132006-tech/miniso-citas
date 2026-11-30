@@ -4,6 +4,7 @@ from datetime import datetime
 import webbrowser
 from mysql.connector import Error
 from models.cita_model import CitaModel
+from controllers.valor_cita_controller import ValorCitaController
 
 
 class CitaController:
@@ -19,6 +20,8 @@ class CitaController:
         self.view.fecha_nacimiento.bind("<KeyRelease>", self.calcular_edad)
 
     def calcular_edad(self, event=None):
+        self.view.valor_var.set("")
+
         try:
             nacimiento = datetime.strptime(
                 self.view.fecha_nacimiento.get(), "%d/%m/%Y"
@@ -36,8 +39,24 @@ class CitaController:
 
             self.view.edad_var.set(edad)
 
+            self.calcular_valor(edad)
+
         except ValueError:
             self.view.edad_var.set("")
+            self.view.valor_var.set("")
+
+    def calcular_valor(self, edad):
+        try:
+            valor = ValorCitaController.obtener_valor(edad)
+
+            if valor is not None:
+                self.view.valor_var.set(str(valor))
+            else:
+                self.view.valor_var.set("")
+
+        except Error as e:
+            self.view.valor_var.set("")
+            print("Error al consultar el valor de la cita:", e)
 
     def registrar_cita(self):
         self.calcular_edad()
@@ -102,7 +121,7 @@ class CitaController:
         if not datos["valor_cita"]:
             messagebox.showwarning(
                 "Valor de la cita",
-                "Todavía no se ha asignado el valor de la cita."
+                "No se pudo obtener el valor de la cita."
             )
             return
 
