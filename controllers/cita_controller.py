@@ -8,10 +8,12 @@ class CitaController:
 
     def __init__(self, view):
         self.view = view
+        self.citas = []
 
         self.view.btn_registrar.config(command=self.registrar_cita)
         self.view.btn_cancelar.config(command=self.cancelar)
         self.view.btn_limpiar.config(command=self.limpiar_campos)
+        self.view.btn_refrescar.config(command=self.refrescar_tabla)
 
         self.view.fecha_nacimiento.bind("<KeyRelease>", self.calcular_edad)
 
@@ -85,12 +87,44 @@ class CitaController:
             )
             return
 
-        print(datos)
+        # Guardar temporalmente la cita
+        self.citas.append(datos)
+
+        # Actualizar la tabla
+        self.refrescar_tabla()
 
         messagebox.showinfo(
-            "Captura de datos",
-            "Datos recibidos correctamente por el controlador."
+            "Registro exitoso",
+            "Cita registrada temporalmente."
         )
+
+        self.limpiar_campos()
+
+    def obtener_citas(self):
+        return self.citas
+
+    def refrescar_tabla(self):
+        # Eliminar los datos anteriores de la tabla
+        for fila in self.view.tabla.get_children():
+            self.view.tabla.delete(fila)
+
+        # Obtener y mostrar las citas registradas
+        for cita in self.obtener_citas():
+
+            identificacion = (
+                cita["tipo_identificacion"] + " " +
+                cita["numero_identificacion"]
+            )
+
+            self.view.tabla.insert(
+                "",
+                tk.END,
+                values=(
+                    identificacion,
+                    cita["fecha_cita"],
+                    cita["valor_cita"]
+                )
+            )
 
     def cancelar(self):
         webbrowser.open("https://www.google.com.co")
