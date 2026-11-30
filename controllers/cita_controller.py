@@ -10,7 +10,6 @@ class CitaController:
 
     def __init__(self, view):
         self.view = view
-        self.citas = []
 
         self.view.btn_registrar.config(command=self.registrar_cita)
         self.view.btn_cancelar.config(command=self.cancelar)
@@ -79,8 +78,19 @@ class CitaController:
                 return
 
         try:
-            datetime.strptime(datos["fecha_cita"], "%d/%m/%Y")
-            datetime.strptime(datos["hora_cita"], "%H:%M")
+            datos["fecha_nacimiento"] = datetime.strptime(
+                datos["fecha_nacimiento"], "%d/%m/%Y"
+            ).date()
+
+            datos["fecha_cita"] = datetime.strptime(
+                datos["fecha_cita"], "%d/%m/%Y"
+            ).date()
+
+            datos["hora_cita"] = datetime.strptime(
+                datos["hora_cita"], "%H:%M"
+            ).time()
+
+            datos["edad"] = int(datos["edad"])
 
         except ValueError:
             messagebox.showwarning(
@@ -89,49 +99,67 @@ class CitaController:
             )
             return
 
-        self.citas.append(datos)
-        self.refrescar_tabla()
+        if not datos["valor_cita"]:
+            messagebox.showwarning(
+                "Valor de la cita",
+                "Todavía no se ha asignado el valor de la cita."
+            )
+            return
 
-        messagebox.showinfo(
-            "Registro temporal",
-            "Cita registrada temporalmente."
-        )
-
-        self.limpiar_campos()
-
-    def obtener_citas(self):
         try:
-            citas_bd = CitaModel.obtener_citas()
-            return citas_bd + self.citas
+            cita = CitaModel(**datos)
+            cita.guardar_cita()
 
-        except Error as e:
-            print("No se pudo consultar MySQL:", e)
-            return self.citas
-
-    def refrescar_tabla(self):
-        for fila in self.view.tabla.get_children():
-            self.view.tabla.delete(fila)
-
-        for cita in self.obtener_citas():
-
-            identificacion = (
-                cita["tipo_identificacion"] + " " +
-                cita["numero_identificacion"]
+            messagebox.showinfo(
+                "Registro exitoso",
+                "Cita registrada correctamente."
             )
 
-            fecha = cita["fecha_cita"]
+            self.refrescar_tabla()
+            self.limpiar_campos()
 
-            if hasattr(fecha, "strftime"):
-                fecha = fecha.strftime("%d/%m/%Y")
+        except Error as e:
+            messagebox.showerror(
+                "Error de MySQL",
+                str(e)
+            )
 
-            self.view.tabla.insert(
-                "",
-                tk.END,
-                values=(
-                    identificacion,
-                    fecha,
-                    cita["valor_cita"]
+    def obtener_citas(self):
+        return CitaModel.obtener_citas()
+
+    def refrescar_tabla(self):
+        try:
+            citas = self.obtener_citas()
+
+            for fila in self.view.tabla.get_children():
+                self.view.tabla.delete(fila)
+
+            for cita in citas:
+
+                identificacion = (
+                    cita["tipo_identificacion"] + " " +
+                    cita["numero_identificacion"]
                 )
+
+                fecha = cita["fecha_cita"]
+
+                if hasattr(fecha, "strftime"):
+                    fecha = fecha.strftime("%d/%m/%Y")
+
+                self.view.tabla.insert(
+                    "",
+                    tk.END,
+                    values=(
+                        identificacion,
+                        fecha,
+                        cita["valor_cita"]
+                    )
+                )
+
+        except Error as e:
+            messagebox.showerror(
+                "Error de MySQL",
+                str(e)
             )
 
     def cancelar(self):

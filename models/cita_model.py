@@ -53,3 +53,53 @@ class CitaModel:
 
         finally:
             conexion.close()
+
+    def guardar_cita(self):
+        conexion = conectar()
+
+        try:
+            cursor = conexion.cursor()
+
+            try:
+                sql = """
+                    INSERT INTO citas_medicas (
+                        tipo_identificacion,
+                        numero_identificacion,
+                        primer_nombre,
+                        segundo_nombre,
+                        primer_apellido,
+                        segundo_apellido,
+                        fecha_nacimiento,
+                        edad,
+                        consultorio,
+                        fecha_cita,
+                        hora_cita,
+                        valor_cita
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s,
+                            %s, %s, %s, %s, %s, %s)
+                """
+
+                valores = (
+                    self.tipo_identificacion,
+                    self.numero_identificacion,
+                    self.primer_nombre,
+                    self.segundo_nombre,
+                    self.primer_apellido,
+                    self.segundo_apellido,
+                    self.fecha_nacimiento,
+                    self.edad,
+                    self.consultorio,
+                    self.fecha_cita,
+                    self.hora_cita,
+                    self.valor_cita
+                )
+
+                cursor.execute(sql, valores)
+                conexion.commit()
+
+            finally:
+                cursor.close()
+
+        finally:
+            conexion.close()
