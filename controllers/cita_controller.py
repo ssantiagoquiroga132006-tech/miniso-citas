@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import messagebox
 from datetime import datetime
 import webbrowser
+from mysql.connector import Error
+from models.cita_model import CitaModel
 
 
 class CitaController:
@@ -87,28 +89,29 @@ class CitaController:
             )
             return
 
-        # Guardar temporalmente la cita
         self.citas.append(datos)
-
-        # Actualizar la tabla
         self.refrescar_tabla()
 
         messagebox.showinfo(
-            "Registro exitoso",
+            "Registro temporal",
             "Cita registrada temporalmente."
         )
 
         self.limpiar_campos()
 
     def obtener_citas(self):
-        return self.citas
+        try:
+            citas_bd = CitaModel.obtener_citas()
+            return citas_bd + self.citas
+
+        except Error as e:
+            print("No se pudo consultar MySQL:", e)
+            return self.citas
 
     def refrescar_tabla(self):
-        # Eliminar los datos anteriores de la tabla
         for fila in self.view.tabla.get_children():
             self.view.tabla.delete(fila)
 
-        # Obtener y mostrar las citas registradas
         for cita in self.obtener_citas():
 
             identificacion = (
@@ -116,12 +119,17 @@ class CitaController:
                 cita["numero_identificacion"]
             )
 
+            fecha = cita["fecha_cita"]
+
+            if hasattr(fecha, "strftime"):
+                fecha = fecha.strftime("%d/%m/%Y")
+
             self.view.tabla.insert(
                 "",
                 tk.END,
                 values=(
                     identificacion,
-                    cita["fecha_cita"],
+                    fecha,
                     cita["valor_cita"]
                 )
             )

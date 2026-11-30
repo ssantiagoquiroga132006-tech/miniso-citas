@@ -1,3 +1,6 @@
+from models.conexion import conectar
+
+
 class CitaModel:
 
     def __init__(self, tipo_identificacion, numero_identificacion,
@@ -33,3 +36,20 @@ class CitaModel:
             "hora_cita": self.hora_cita,
             "valor_cita": self.valor_cita
         }
+
+    @staticmethod
+    def obtener_citas():
+        conexion = conectar()
+
+        try:
+            cursor = conexion.cursor(dictionary=True)
+
+            try:
+                cursor.execute("SELECT * FROM citas_medicas")
+                return cursor.fetchall()
+
+            finally:
+                cursor.close()
+
+        finally:
+            conexion.close()
