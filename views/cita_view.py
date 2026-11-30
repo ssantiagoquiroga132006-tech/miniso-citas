@@ -8,8 +8,9 @@ class CitaView:
     def __init__(self, master):
         self.master = master
         self.master.title("MINISO SAS - Citas médicas")
-        self.master.geometry("800x650")
+        self.master.geometry("800x780")
         self.crear_formulario()
+        self.crear_tabla()
 
     def crear_formulario(self):
         # Marco que agrupa todo el formulario
@@ -71,6 +72,34 @@ class CitaView:
 
         self.btn_limpiar = tk.Button(marco_botones, text="Limpiar")
         self.btn_limpiar.pack(side=tk.LEFT, padx=5)
+
+    def crear_tabla(self):
+        # Marco de la tabla de citas
+        marco_tabla = tk.LabelFrame(self.master, text="Citas registradas", padx=10, pady=10)
+        marco_tabla.pack(padx=10, pady=(0, 10), fill="both", expand=True)
+
+        # Botón refrescar
+        self.btn_refrescar = tk.Button(marco_tabla, text="Refrescar")
+        self.btn_refrescar.pack(anchor="e", pady=(0, 5))
+
+        # Creación de la tabla
+        self.tabla = ttk.Treeview(
+            marco_tabla,
+            columns=("identificacion", "fecha", "valor"),
+            show="headings"
+        )
+
+        # Títulos de las columnas
+        self.tabla.heading("identificacion", text="Identificación")
+        self.tabla.heading("fecha", text="Fecha de la cita")
+        self.tabla.heading("valor", text="Valor de la cita")
+
+        # Tamaño de las columnas
+        self.tabla.column("identificacion", width=200, anchor="center")
+        self.tabla.column("fecha", width=150, anchor="center")
+        self.tabla.column("valor", width=150, anchor="center")
+
+        self.tabla.pack(fill="both", expand=True)
 
     def _poner_fila(self, marco, texto, campo, fila):
         """Pone una etiqueta a la izquierda y su campo a la derecha."""
